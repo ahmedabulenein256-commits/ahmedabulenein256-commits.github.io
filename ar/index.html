@@ -173,6 +173,9 @@ html.pin .work{position:absolute;inset:0;padding:64px 0 0;display:flex;flex-dire
 html.pin .rowhead{margin-bottom:24px;will-change:opacity,transform}
 html.pin .row{overflow:visible;scroll-snap-type:none;gap:0;align-items:center;padding:0 var(--pad);will-change:transform}
 html.pin .slot{margin-right:64px}
+html.pin .row{align-items:flex-end}
+html.pin .slot figcaption{min-height:104px;align-content:start}
+html.pin .endcard{align-self:center}
 html.pin .slot.wide .box{visibility:hidden}
 html.pin .endcard{width:320px;padding:0}
 html.pin .work.live .slot.tall,html.pin .work.live .slot.land,html.pin .work.live .rowhead,html.pin .work.live .endcard{pointer-events:auto}
@@ -393,7 +396,8 @@ if(!seen&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&scrollY<40){d
     <div class="film" id="film" style="background-image:url(../media/ds-hero-poster.webp)">
       <video id="heroV" muted loop playsinline preload="none" poster="../media/ds-hero-poster.webp"
         data-wide="https://d2ol7oe51mr4n9.cloudfront.net/user_3JTaaW7jfTYBRjQa09u3E9tjPff/7a0c9958-7814-4991-a5e1-13942e470162.mp4"
-        data-tall="https://d2ol7oe51mr4n9.cloudfront.net/user_3JTaaW7jfTYBRjQa09u3E9tjPff/b6b4d83a-a313-4b73-9a71-516986084639.mp4"
+        data-wide-sm="https://d2ol7oe51mr4n9.cloudfront.net/user_3JTaaW7jfTYBRjQa09u3E9tjPff/e867d7e8-ac01-4d82-91e5-8aed220d32ed.mp4"
+        data-tall="https://d2ol7oe51mr4n9.cloudfront.net/user_3JTaaW7jfTYBRjQa09u3E9tjPff/7dd65b25-0886-483c-ba2d-a4d08f9cf704.mp4"
         data-tall-poster="../media/ds-hero-poster-m.webp" aria-label="Scenes from Dragon Song: a warrior, her dragon and a burning battlefield"></video>
       <a class="open" href="../work/dragon-song.html" aria-label="Open Dragon Song" data-cur="Open"></a>
     </div>
@@ -539,7 +543,7 @@ if(reduce){[].forEach.call(document.querySelectorAll('.slot video,#boardV'),func
 function ppSync(){ppBtn.setAttribute('aria-pressed',userPaused);ppBtn.setAttribute('aria-label',userPaused?PP[1]:PP[0]);ppBtn.classList.toggle('off',userPaused);}
 ppBtn.addEventListener('click',function(){userPaused=!userPaused;if(userPaused)hv.pause();else hv.play().catch(function(){});ppSync();});ppSync();
 function setHero(){
-  var tall=innerWidth/innerHeight<0.8,src=tall?hv.dataset.tall:hv.dataset.wide;
+  var tall=innerWidth/innerHeight<0.8,big=Math.max(screen.width||0,innerWidth)*(window.devicePixelRatio||1)>2100,src=tall?hv.dataset.tall:(big?hv.dataset.wide:hv.dataset.wideSm);
   if(hv.dataset.now===src)return;hv.dataset.now=src;
   if(tall){hv.poster=hv.dataset.tallPoster;film.style.backgroundImage='url('+hv.dataset.tallPoster+')';}
   if(holdVideo){delete hv.dataset.now;return;}
@@ -552,7 +556,7 @@ var tcEl=$('tc'),sceneEl=$('scene'),bar=$('bar'),heroEl=$('hero');
 var SC=[[0,'The bond'],[5.8,'The eye'],[9.5,'Dragon fire'],[14.42,'The line breaks'],[17.46,'The last march']];
 var p2=function(n){return (n<10?'0':'')+n};
 setInterval(function(){
-  if(hv.paused||hv.dataset.now!==hv.dataset.wide)return;
+  if(hv.paused||hv.dataset.now===hv.dataset.tall)return;
   var t=hv.currentTime,s=Math.floor(t),f=Math.floor((t-s)*24);
   tcEl.textContent='00:00:'+p2(s)+':'+p2(f);
   var n=SC[0][1];for(var i=0;i<SC.length;i++)if(t>=SC[i][0])n=SC[i][1];
@@ -595,7 +599,7 @@ function layout(){
   var hW=Math.min(vh*.5,vw*.7/AR),wW=hW*AR,hT=Math.min(vh*.66,720),tW=hT*9/16;
   sWide.style.width=wW+'px';sWide.querySelector('.box').style.height=hW+'px';
   [sA,sB].forEach(function(s){s.style.width=tW+'px';s.querySelector('.box').style.height=hT+'px';});
-  var hL=Math.min(hT*.8,vw*.6*9/16);sL.style.width=(hL*16/9)+'px';sL.querySelector('.box').style.height=hL+'px';
+  var hL=hW;sL.style.width=(hL*16/9)+'px';sL.querySelector('.box').style.height=hL+'px';
   row.style.transform='none';
   var sr=stage.getBoundingClientRect(),r=sWide.querySelector('.box').getBoundingClientRect();
   var maxShift=Math.max(0,$('endcard').getBoundingClientRect().right-sr.left+48-vw);
@@ -644,7 +648,7 @@ function kick(){if(!raf)raf=requestAnimationFrame(loop);}
 
 /* nav: solid after the stage, hides on the way down */
 var lastY=scrollY;
-function navTick(){var y=scrollY,past=y>(pinned?wrap.offsetTop+wrap.offsetHeight:$('hero').offsetHeight)-80;
+function navTick(){var y=scrollY,past=y>(pinned?wrap.offsetTop+wrap.offsetHeight-innerHeight+8:$('hero').offsetHeight-80);
   nav.classList.toggle('solid',past);if(past&&y>lastY+2)nav.classList.add('away');if(!past||y<lastY-2)nav.classList.remove('away');lastY=y;}
 
 var tick=false;
@@ -746,5 +750,6 @@ if(html.classList.contains('intro')){
 }
 })();
 </script>
+<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "69cb6dfc01754ee4acb710d7bbd30359"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
